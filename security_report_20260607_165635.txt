@@ -1,0 +1,47 @@
+============================================================
+  SECURE CODE REVIEW REPORT — CodeAlpha
+  Target  : vulnerable_sample.py
+  Date    : 2026-06-07 16:56
+  Findings: 6 total — 4 HIGH, 2 MEDIUM, 0 LOW
+============================================================
+
+
+[HIGH] HIGH SEVERITY (4 issues)
+----------------------------------------
+
+  [1] Command Injection risk (shell=True)
+      File : vulnerable_sample.py (line 12)
+      Code : return subprocess.call(f"ping -c 1 {host}", shell=True)
+      Fix  : Use subprocess.run([cmd, arg], shell=False) with argument list
+
+  [2] Insecure deserialisation (pickle)
+      File : vulnerable_sample.py (line 20)
+      Code : return pickle.loads(data_bytes)
+      Fix  : Use json instead of pickle for untrusted data
+
+  [3] Hardcoded credential
+      File : vulnerable_sample.py (line 23)
+      Code : DB_PASSWORD = "admin123"
+      Fix  : Store secrets in environment variables using os.getenv()
+
+  [4] Hardcoded credential
+      File : vulnerable_sample.py (line 24)
+      Code : API_KEY = "sk-prod-abc123secretkey"
+      Fix  : Store secrets in environment variables using os.getenv()
+
+[MEDIUM] MEDIUM SEVERITY (2 issues)
+----------------------------------------
+
+  [1] Weak hash algorithm
+      File : vulnerable_sample.py (line 16)
+      Code : return hashlib.md5(password.encode()).hexdigest()
+      Fix  : Use hashlib.sha256 or bcrypt for passwords
+
+  [2] Potential path traversal
+      File : vulnerable_sample.py (line 28)
+      Code : with open("/var/data/" + filename) as f:
+      Fix  : Validate file paths using Path.resolve()
+
+============================================================
+REMEDIATION PRIORITY: Fix all HIGH first, then MEDIUM.
+============================================================
